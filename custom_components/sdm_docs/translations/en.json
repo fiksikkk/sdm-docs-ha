@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Documentation service",
-        "description": "Service URL, object and token from \"docs ha-token <object> ha\". HA only sends: the service has no access to HA.",
+        "description": "Service URL, object and token from \"docs ha-token OBJECT ha\". HA only sends: the service has no access to HA.",
         "data": {
           "url": "Service URL (https://…)",
           "object": "Object",
