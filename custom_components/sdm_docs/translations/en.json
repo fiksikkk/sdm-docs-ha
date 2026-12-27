@@ -14,10 +14,50 @@
     "error": {
       "bad_url": "https:// URL required (http only for localhost), no credentials",
       "bad_object": "Object: lowercase latin letters, digits, hyphen",
-      "bad_token": "Token like dh_…: output of docs ha-token"
+      "bad_token": "Token like dh_…: output of docs ha-token",
+      "cannot_connect": "Service does not respond",
+      "invalid_auth": "Token is invalid or revoked",
+      "forbidden": "Token of another object",
+      "unknown": "Service returned an error"
     },
     "abort": {
       "already_configured": "This object of this service is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "What to send",
+        "description": "By default all devices except those labeled \"Не в документации\" and those in excluded areas.",
+        "data": {
+          "excluded_areas": "Excluded areas",
+          "only_labeled": "Only devices labeled \"В документации\"",
+          "z2m_topic": "Zigbee2MQTT topic (empty — without it)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_registry": {
+        "name": "Registry sent"
+      },
+      "last_report": {
+        "name": "States sent"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Service connection"
+      }
+    },
+    "button": {
+      "send_registry": {
+        "name": "Send registry"
+      },
+      "networkmap": {
+        "name": "Refresh Zigbee map"
+      }
     }
   }
 }

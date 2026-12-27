@@ -1,0 +1,332 @@
+{
+ "areas": [
+  {
+   "area_id": "kukhnia",
+   "floor_id": "pervyi",
+   "name": "Кухня"
+  },
+  {
+   "area_id": "spalnia",
+   "name": "Спальня"
+  },
+  {
+   "area_id": "garazh",
+   "name": "Гараж"
+  }
+ ],
+ "config_entries": [
+  {
+   "domain": "mqtt",
+   "entry_id": "e-mqtt"
+  },
+  {
+   "domain": "webostv",
+   "entry_id": "e-tv"
+  },
+  {
+   "domain": "shelly",
+   "entry_id": "e-shelly"
+  },
+  {
+   "domain": "wled",
+   "entry_id": "e-wled"
+  },
+  {
+   "domain": "frigate",
+   "entry_id": "e-frigate"
+  },
+  {
+   "domain": "ping",
+   "entry_id": "e-ping"
+  },
+  {
+   "domain": "wake_on_lan",
+   "entry_id": "e-wol"
+  },
+  {
+   "domain": "sun",
+   "entry_id": "e-sun"
+  }
+ ],
+ "devices": [
+  {
+   "config_entries": [
+    "e-mqtt"
+   ],
+   "connections": [],
+   "id": "bridge",
+   "identifiers": [
+    [
+     "mqtt",
+     "zigbee2mqtt_bridge_0x00124b0000000001"
+    ]
+   ],
+   "manufacturer": "Zigbee2MQTT",
+   "model": "Bridge",
+   "name": "Zigbee2MQTT Bridge",
+   "sw_version": "2.1.0"
+  },
+  {
+   "area_id": "kukhnia",
+   "config_entries": [
+    "e-mqtt"
+   ],
+   "connections": [],
+   "id": "leak",
+   "identifiers": [
+    [
+     "mqtt",
+     "zigbee2mqtt_0xa4c1380000000002"
+    ]
+   ],
+   "manufacturer": "Tuya",
+   "model": "Water leak sensor",
+   "name": "0xa4c1380000000002",
+   "name_by_user": "Датчик протечки"
+  },
+  {
+   "config_entries": [
+    "e-tv"
+   ],
+   "configuration_url": "http://10.0.20.10/",
+   "connections": [
+    [
+     "mac",
+     "AA:BB:CC:00:00:10"
+    ]
+   ],
+   "id": "tv",
+   "identifiers": [
+    [
+     "webostv",
+     "tv-1"
+    ]
+   ],
+   "manufacturer": "LG",
+   "model": "OLED55",
+   "name": "LG webOS TV",
+   "name_by_user": "Телевизор"
+  },
+  {
+   "config_entries": [
+    "e-shelly"
+   ],
+   "connections": [],
+   "id": "relay",
+   "identifiers": [
+    [
+     "shelly",
+     "relay-1"
+    ]
+   ],
+   "manufacturer": "Shelly",
+   "model": "Plus 1",
+   "name": "Реле Гараж Свет"
+  },
+  {
+   "config_entries": [
+    "e-wled"
+   ],
+   "connections": [],
+   "id": "lamp",
+   "identifiers": [
+    [
+     "wled",
+     "lamp"
+    ]
+   ],
+   "name": "Лампа"
+  },
+  {
+   "config_entries": [
+    "e-frigate"
+   ],
+   "configuration_url": "http://10.0.40.5:5000/cameras/dvor",
+   "connections": [],
+   "id": "cam",
+   "identifiers": [
+    [
+     "frigate",
+     "dvor"
+    ]
+   ],
+   "manufacturer": "Frigate",
+   "model": "0.14.1",
+   "name": "Двор"
+  },
+  {
+   "config_entries": [
+    "e-frigate"
+   ],
+   "configuration_url": "http://10.0.40.5:5000/cameras/",
+   "connections": [],
+   "id": "fzone",
+   "identifiers": [
+    [
+     "frigate",
+     "kalitka"
+    ]
+   ],
+   "name": "Калитка"
+  },
+  {
+   "config_entries": [
+    "e-ping"
+   ],
+   "connections": [],
+   "id": "ping",
+   "identifiers": [
+    [
+     "ping",
+     "p1"
+    ]
+   ],
+   "name": "Dongle"
+  },
+  {
+   "config_entries": [
+    "e-wol"
+   ],
+   "connections": [],
+   "id": "wol",
+   "identifiers": [
+    [
+     "wake_on_lan",
+     "w1"
+    ]
+   ],
+   "name": "Разбудить ПК"
+  },
+  {
+   "config_entries": [
+    "e-sun"
+   ],
+   "connections": [],
+   "entry_type": "service",
+   "id": "svc",
+   "identifiers": [
+    [
+     "sun",
+     "s"
+    ]
+   ],
+   "name": "Sun"
+  },
+  {
+   "config_entries": [
+    "e-shelly"
+   ],
+   "connections": [],
+   "disabled_by": "user",
+   "id": "off",
+   "identifiers": [
+    [
+     "shelly",
+     "old"
+    ]
+   ],
+   "name": "Старое реле"
+  }
+ ],
+ "entities": [
+  {
+   "device_class": "connectivity",
+   "device_id": "bridge",
+   "entity_category": "diagnostic",
+   "entity_id": "binary_sensor.zigbee2mqtt_bridge_connection_state",
+   "platform": "mqtt"
+  },
+  {
+   "device_class": "moisture",
+   "device_id": "leak",
+   "entity_id": "binary_sensor.datchik_protechki_water_leak",
+   "platform": "mqtt"
+  },
+  {
+   "device_class": "battery",
+   "device_id": "leak",
+   "entity_category": "diagnostic",
+   "entity_id": "sensor.datchik_protechki_battery",
+   "platform": "mqtt"
+  },
+  {
+   "area_id": "spalnia",
+   "device_class": "tv",
+   "device_id": "tv",
+   "entity_id": "media_player.televizor",
+   "platform": "webostv"
+  },
+  {
+   "device_id": "relay",
+   "entity_id": "switch.rele_garazh_svet",
+   "platform": "shelly"
+  },
+  {
+   "device_id": "lamp",
+   "entity_id": "light.lampa",
+   "platform": "wled"
+  },
+  {
+   "device_id": "cam",
+   "entity_id": "camera.dvor",
+   "platform": "frigate"
+  },
+  {
+   "device_class": "connectivity",
+   "device_id": "ping",
+   "entity_id": "binary_sensor.10_10_20_2",
+   "platform": "ping"
+  },
+  {
+   "device_id": "wol",
+   "entity_id": "button.razbudit_pk",
+   "platform": "wake_on_lan"
+  }
+ ],
+ "entity_net": [
+  {
+   "entity_id": "media_player.televizor",
+   "ip": "10.0.20.10"
+  }
+ ],
+ "floors": [
+  {
+   "floor_id": "pervyi",
+   "level": 1,
+   "name": "1 этаж"
+  }
+ ],
+ "generated": "2026-12-27T20:00:00+03:00",
+ "integration": "sdm_docs 0.1.0",
+ "z2m": {
+  "coordinator": {
+   "ieee_address": "0x00124b0000000001",
+   "type": "zStack3x0"
+  },
+  "devices": [
+   {
+    "ieee_address": "0x00124b0000000001",
+    "type": "Coordinator"
+   },
+   {
+    "friendly_name": "Датчик протечки",
+    "ieee_address": "0xa4c1380000000002",
+    "manufacturer": "_TZ3000",
+    "model": "Water leak sensor",
+    "model_id": "TS0207",
+    "power_source": "Battery",
+    "type": "EndDevice",
+    "vendor": "Tuya"
+   }
+  ],
+  "network": {
+   "channel": 15,
+   "extended_pan_id": "0xdddddddddddddddd",
+   "pan_id": 6754
+  },
+  "parents": {
+   "0xa4c1380000000002": "0x00124b0000000001"
+  },
+  "port": "tcp://10.0.20.2:6638"
+ }
+}

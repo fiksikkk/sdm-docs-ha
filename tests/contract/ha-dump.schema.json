@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "integration": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "floors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "floor_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "floor_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "area_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "floor_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "area_id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_by_user": {
+            "type": "string"
+          },
+          "manufacturer": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "sw_version": {
+            "type": "string"
+          },
+          "hw_version": {
+            "type": "string"
+          },
+          "area_id": {
+            "type": "string"
+          },
+          "via_device_id": {
+            "type": "string"
+          },
+          "entry_type": {
+            "type": "string"
+          },
+          "disabled_by": {
+            "type": "string"
+          },
+          "configuration_url": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/[^/?#@\\s]+(\\/[^?#\\s]*)?$"
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "config_entries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "connections",
+          "identifiers",
+          "config_entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "device_id": {
+            "type": "string"
+          },
+          "area_id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "disabled_by": {
+            "type": "string"
+          },
+          "hidden_by": {
+            "type": "string"
+          },
+          "entity_category": {
+            "type": "string"
+          },
+          "device_class": {
+            "type": "string"
+          },
+          "original_device_class": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "original_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "config_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entry_id": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_id",
+          "domain"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entity_net": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "mac": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "z2m": {
+      "type": "object",
+      "properties": {
+        "coordinator": {
+          "type": "object",
+          "properties": {
+            "ieee_address": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "pan_id": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "extended_pan_id": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "channel": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "port": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ieee_address": {
+                "type": "string"
+              },
+              "friendly_name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "manufacturer": {
+                "type": "string"
+              },
+              "power_source": {
+                "type": "string"
+              },
+              "vendor": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ieee_address"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parents": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "floors",
+    "areas",
+    "devices",
+    "entities",
+    "config_entries",
+    "entity_net"
+  ],
+  "additionalProperties": false,
+  "title": "Выгрузка состава Home Assistant (design/ha-integration.md)"
+}

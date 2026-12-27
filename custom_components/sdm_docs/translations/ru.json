@@ -14,10 +14,50 @@
     "error": {
       "bad_url": "Нужен адрес https:// (http — только localhost), без логина",
       "bad_object": "Объект — латиница, цифры, дефис",
-      "bad_token": "Токен вида dh_…: вывод docs ha-token"
+      "bad_token": "Токен вида dh_…: вывод docs ha-token",
+      "cannot_connect": "Сервис не отвечает",
+      "invalid_auth": "Токен неверный или отозван",
+      "forbidden": "Токен другого объекта",
+      "unknown": "Сервис ответил ошибкой"
     },
     "abort": {
       "already_configured": "Этот объект этого сервиса уже настроен"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Что передавать",
+        "description": "По умолчанию — все устройства, кроме устройств с ярлыком «Не в документации» и устройств из исключённых зон. Ярлыки ставятся в карточке устройства.",
+        "data": {
+          "excluded_areas": "Исключённые зоны",
+          "only_labeled": "Только устройства с ярлыком «В документации»",
+          "z2m_topic": "Топик Zigbee2MQTT (пусто — без него)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_registry": {
+        "name": "Состав отправлен"
+      },
+      "last_report": {
+        "name": "Статусы отправлены"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Связь с сервисом"
+      }
+    },
+    "button": {
+      "send_registry": {
+        "name": "Отправить состав"
+      },
+      "networkmap": {
+        "name": "Обновить карту Zigbee"
+      }
     }
   }
 }
