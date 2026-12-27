@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Documentation service",
+        "description": "Service URL, object and token from \"docs ha-token <object> ha\". HA only sends: the service has no access to HA.",
+        "data": {
+          "url": "Service URL (https://…)",
+          "object": "Object",
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "bad_url": "https:// URL required (http only for localhost), no credentials",
+      "bad_object": "Object: lowercase latin letters, digits, hyphen",
+      "bad_token": "Token like dh_…: output of docs ha-token"
+    },
+    "abort": {
+      "already_configured": "This object of this service is already configured"
+    }
+  }
+}
