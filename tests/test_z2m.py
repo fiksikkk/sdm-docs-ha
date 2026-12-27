@@ -23,7 +23,7 @@ async def test_z2m_in_dump(hass: HomeAssistant, mqtt_mock, aioclient_mock) -> No
     e = entry()
     e.add_to_hass(hass)
     assert await hass.config_entries.async_setup(e.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     # при старте — запрос карты сети
     mqtt_mock.async_publish.assert_any_call(*REQUEST)
     devices = [
@@ -61,7 +61,7 @@ async def test_networkmap_button(hass: HomeAssistant, mqtt_mock, aioclient_mock)
     e = entry()
     e.add_to_hass(hass)
     assert await hass.config_entries.async_setup(e.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     mqtt_mock.async_publish.reset_mock()
     button = er.async_get(hass).async_get_entity_id("button", "sdm_docs", f"{e.entry_id}_networkmap")
     await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)

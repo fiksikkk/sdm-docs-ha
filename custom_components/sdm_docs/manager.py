@@ -97,11 +97,24 @@ class Manager:
         self._sent_hash: str | None = None
         self._sent_at: datetime | None = None
         self._started = False
-        # для своих сущностей (диагностика)
+        self._stopped = False
+        # повтор принудительной отправки (сутки, кнопка) — тоже принудительный: иначе «не изменилось» его съест
+        self._force_pending = False
+        # для своих сущностей (диагностика): итог по каждому виду отправки — поломку одного не стирает другой
         self.last_registry: datetime | None = None
         self.last_report: datetime | None = None
-        self.connected: bool | None = None
-        self.problem: str | None = None
+        self._problems: dict[str, str | None] = {}
+
+    @property
+    def connected(self) -> bool | None:
+        if not self._problems:
+            return None
+        return all(p is None for p in self._problems.values())
+
+    @property
+    def problem(self) -> str | None:
+        found = [p for p in self._problems.values() if p]
+        return "; ".join(found) if found else None
 
     # ── Запуск и остановка ──
 
@@ -111,9 +124,11 @@ class Manager:
         self._unsub.append(async_track_time_interval(self.hass, self._report_tick, REPORT_EVERY))
         self._unsub.append(async_track_time_interval(self.hass, self._registry_tick, REGISTRY_EVERY))
         self._unsub.append(async_at_started(self.hass, self._ha_started))
-        await self._subscribe_z2m()
+        # MQTT может подниматься долго (брокер недоступен): подписка — в фоне, настройку записи не держит
+        self.entry.async_create_background_task(self.hass, self._subscribe_z2m(), f"{DOMAIN} zigbee2mqtt")
 
     async def async_stop(self) -> None:
+        self._stopped = True
         for u in self._unsub:
             u()
         self._unsub.clear()
@@ -170,13 +185,15 @@ class Manager:
 
     def schedule_registry(self, delay: timedelta) -> None:
         """Отправка состава через `delay` после последнего вызова (пачка событий — одна отправка)."""
+        if self._stopped:
+            return
         if self._registry_timer:
             self._registry_timer()
         self._registry_timer = async_call_later(self.hass, delay, self._registry_due)
 
     async def _registry_due(self, _now: datetime) -> None:
         self._registry_timer = None
-        await self.send_registry()
+        await self.send_registry(force=self._force_pending)
 
     async def _registry_tick(self, _now: datetime) -> None:
         await self.send_registry(force=True)
@@ -185,13 +202,18 @@ class Manager:
         dump = self.build()
         # время выгрузки в сравнение не входит: «не изменилось» — по составу
         digest = hashlib.sha256(json.dumps({k: v for k, v in dump.items() if k != "generated"}, sort_keys=True).encode()).hexdigest()
-        if not force and digest == self._sent_hash:
+        if self._stopped or (not force and digest == self._sent_hash):
             return None
         r = await self.client.registry(dump)
+        if self._stopped:
+            return r
         if r.ok:
             self._sent_hash = digest
+            self._force_pending = False
             self.last_registry = dt_util.utcnow()
-        elif r.status == 429:
+        elif force:
+            self._force_pending = True
+        if r.status == 429:
             self.schedule_registry(timedelta(seconds=(r.retry_after or 60) + 1))
         elif r.status in (0, 500, 502, 503, 504):
             self.schedule_registry(RETRY_DELAY)
@@ -213,6 +235,9 @@ class Manager:
 
     @callback
     def _state_changed(self, event: Event) -> None:
+        # при старте HA сущности восстанавливаются: полный снимок уйдёт, когда HA запустится
+        if not self._started or self._stopped:
+            return
         old, new = event.data.get("old_state"), event.data.get("new_state")
         was = old.state if old else "unknown"
         now = new.state if new else "unknown"
@@ -237,8 +262,12 @@ class Manager:
             out[e] = s.state if s else "unknown"
         return out
 
-    async def send_report(self) -> Sent:
+    async def send_report(self) -> Sent | None:
+        if self._stopped:
+            return None
         r = await self.client.report(self.states())
+        if self._stopped:
+            return r
         if r.ok:
             self.last_report = dt_util.utcnow()
         self._result(r, "статусы")
@@ -250,6 +279,12 @@ class Manager:
         return (self.entry.options.get(OPT_Z2M_TOPIC, DEFAULT_Z2M_TOPIC) or "").strip().strip("/")
 
     async def _subscribe_z2m(self) -> None:
+        try:
+            await self._subscribe_z2m_now()
+        except Exception:  # noqa: BLE001 — без Zigbee2MQTT состав и статусы всё равно уходят
+            _LOGGER.exception("sdm_docs: подписка на Zigbee2MQTT не удалась")
+
+    async def _subscribe_z2m_now(self) -> None:
         topic = self._topic()
         if not topic or "mqtt" not in self.hass.config.components:
             return
@@ -278,7 +313,11 @@ class Manager:
             return handle
 
         for kind, sub in (("devices", "bridge/devices"), ("info", "bridge/info"), ("networkmap", "bridge/response/networkmap")):
-            self._unsub.append(await mqtt.async_subscribe(self.hass, f"{topic}/{sub}", got(kind)))
+            unsub = await mqtt.async_subscribe(self.hass, f"{topic}/{sub}", got(kind))
+            if self._stopped:
+                unsub()
+                return
+            self._unsub.append(unsub)
         self._unsub.append(async_track_time_interval(self.hass, self._networkmap_tick, NETWORKMAP_EVERY))
         self._unsub.append(async_at_started(self.hass, self._networkmap_tick))
 
@@ -296,21 +335,22 @@ class Manager:
     # ── Диагностика ──
 
     def _result(self, r: Sent, what: str) -> None:
-        self.connected = r.ok or r.status == 429
         if r.ok or r.status == 429:
-            self.problem = None
+            problem = None
         elif r.status == 0:
-            self.problem = f"{what}: сервис не отвечает"
+            problem = f"{what}: сервис не отвечает"
         elif r.status == 401:
-            self.problem = "токен неверный или отозван"
+            problem = "токен неверный или отозван"
         elif r.status == 403:
-            self.problem = "токену это недоступно (объект или старый токен без права состава — выдать заново)"
+            problem = f"{what}: токену это недоступно (объект или старый токен без права состава — выдать заново)"
         elif r.status == 400:
-            self.problem = f"{what}: сервис отверг выгрузку ({(r.body or {}).get('message', '') if isinstance(r.body, dict) else ''})"
+            message = r.body.get("message", "") if isinstance(r.body, dict) else ""
+            problem = f"{what}: сервис отверг ({message})"
         else:
-            self.problem = f"{what}: ответ {r.status}"
-        if self.problem:
-            _LOGGER.warning("sdm_docs: %s", self.problem)
+            problem = f"{what}: ответ {r.status}"
+        if problem:
+            _LOGGER.warning("sdm_docs: %s", problem)
+        self._problems[what] = problem
         async_dispatcher_send(self.hass, SIGNAL_UPDATED.format(self.entry.entry_id))
 
 

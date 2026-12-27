@@ -120,3 +120,30 @@ async def test_unload(hass: HomeAssistant, aioclient_mock) -> None:
     ar.async_get(hass).async_create("После выгрузки")
     await _later(hass, 700)
     assert len(aioclient_mock.mock_calls) == n, "выгруженная запись ничего не шлёт"
+
+
+async def test_forced_retry_stays_forced(hass: HomeAssistant, aioclient_mock) -> None:
+    """Суточная (или по кнопке) отправка не прошла — повтор тоже принудительный, хоть состав и не менялся."""
+    build_home(hass)
+    e = await _setup(hass, aioclient_mock)
+    n = len(_calls(aioclient_mock, REGISTRY))
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(REPORT, json={"accepted": 0, "rejected": []})
+    aioclient_mock.post(REGISTRY, status=502, json={})
+    await e.runtime_data.send_registry(force=True)
+    assert len(_calls(aioclient_mock, REGISTRY)) == 1
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(REPORT, json={"accepted": 0, "rejected": []})
+    aioclient_mock.post(REGISTRY, json={})
+    await _later(hass, 301)
+    assert len(_calls(aioclient_mock, REGISTRY)) == 1, "повтор ушёл, хотя состав тот же"
+    assert n == 1
+
+
+async def test_problem_of_registry_not_hidden_by_report(hass: HomeAssistant, aioclient_mock) -> None:
+    """Состав отвергнут (старый токен), статусы идут — связь всё равно «нет», причина видна."""
+    build_home(hass)
+    e = await _setup(hass, aioclient_mock, registry_status=403)
+    await e.runtime_data.send_report()
+    assert _connected(hass, e).state == "off"
+    assert "состав" in _connected(hass, e).attributes["problem"]
